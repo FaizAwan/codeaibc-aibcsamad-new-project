@@ -1,6 +1,6 @@
 {
-  "name": "NOVAPAY Digital Wallet",
-  "short_name": "NOVAPAY",
+  "name": "Vault Pay Digital Wallet",
+  "short_name": "Vault Pay",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F7F9F8",

@@ -3,8 +3,8 @@ Router.register('splash', (app) => {
   app.innerHTML = `
     <div class="splash">
       <div>
-        <div class="brand-mark">N</div>
-        <h1>NOVAPAY</h1>
+        <div class="brand-mark">V</div>
+        <h1>VAULT PAY</h1>
         <p class="small" style="opacity:.85;margin-top:6px">Your money, simply moving</p>
         <div class="loader" aria-label="Loading"></div>
       </div>
@@ -19,8 +19,8 @@ Router.register('welcome', (app) => {
   app.innerHTML = `
     <div class="auth-wrap">
       <div class="auth-card" style="text-align:center">
-        <div class="brand-mark" style="margin:0 auto 14px;width:64px;height:64px;font-size:1.7rem">N</div>
-        <h2>Welcome to NOVAPAY</h2>
+        <div class="brand-mark" style="margin:0 auto 14px;width:64px;height:64px;font-size:1.7rem">V</div>
+        <h2>Welcome to Vault Pay</h2>
         <p class="sub">Send money, pay bills and recharge in seconds. Secure by design.</p>
         <div class="grid" style="gap:10px;margin-bottom:12px">
           <div class="stat" style="text-align:left">${UI.icon('shield')} <span class="small">Bank-grade encryption and OTP login</span></div>
@@ -125,7 +125,7 @@ Router.register('otp', (app) => {
       await MockAPI.verifyOTP(code);
       State.setRegistered();
       State.login();
-      UI.toast('Account verified. Welcome to NOVAPAY!', 'success');
+      UI.toast('Account verified. Welcome to Vault Pay!', 'success');
       Router.go('dashboard');
     } catch (err) {
       errBox.textContent = err.message;

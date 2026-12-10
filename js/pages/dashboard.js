@@ -3,7 +3,7 @@ function appShell(app, active, content) {
   const user = State.user();
   app.innerHTML = `
     <header class="topbar">
-      <a class="brand" href="#/dashboard"><span class="brand-mark">N</span>NOVAPAY</a>
+      <a class="brand" href="#/dashboard"><span class="brand-mark">V</span>VAULT PAY</a>
       <div class="topbar-actions">
         <button class="icon-btn relative" aria-label="Notifications" id="notif-btn">${UI.icon('bell')}<span class="dot"></span></button>
         <button class="icon-btn" aria-label="Help" id="help-btn">${UI.icon('help')}</button>
@@ -24,7 +24,7 @@ function appShell(app, active, content) {
       <div class="list-item"><div class="avatar">${UI.icon('gift')}</div><div class="tx-main"><div class="tx-title">2x cashback on bills</div><div class="muted small">Valid this weekend</div></div></div>
       <div class="list-item"><div class="avatar">${UI.icon('clock')}</div><div class="tx-main"><div class="tx-title">PTCL bill due in 3 days</div><div class="muted small">Pay now to avoid late fee</div></div></div>
     </div>`, (el) => el.querySelector('[data-close]').onclick = UI.closeModal);
-  app.querySelector('#help-btn').onclick = () => UI.toast('Support: 0800-NOVA (Mon-Sat, 9am-9pm)');
+  app.querySelector('#help-btn').onclick = () => UI.toast('Support: 0800-VAULT (Mon-Sat, 9am-9pm)');
   return app;
 }
 
