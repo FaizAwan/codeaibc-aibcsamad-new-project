@@ -1,4 +1,5 @@
 // Send money wizard: recipient, amount, review, PIN confirmation, receipt.
+// Money movement goes through WalletService so limits and the ledger apply.
 Router.register('transfer', (app) => {
   const params = new URLSearchParams((location.hash.split('?')[1]) || '');
   const state = {
@@ -34,7 +35,7 @@ Router.register('transfer', (app) => {
     el.innerHTML = `
       <h2 style="font-size:1.2rem;margin-bottom:14px">Who are you sending to?</h2>
       <div class="seg" role="tablist">
-        <button class="${state.mode === 'wallet' ? 'active' : ''}" data-mode="wallet">NOVAPAY / Mobile</button>
+        <button class="${state.mode === 'wallet' ? 'active' : ''}" data-mode="wallet">Wallet / Mobile</button>
         <button class="${state.mode === 'bank' ? 'active' : ''}" data-mode="bank">Bank account</button>
       </div>
       ${state.mode === 'bank' ? `
@@ -67,7 +68,7 @@ Router.register('transfer', (app) => {
   }
 
   function stepAmount(el) {
-    const fee = MockAPI.fee(Number(state.amount) || 0);
+    const fee = Money.toPKR(Money.feePaisa(Money.toPaisa(Number(state.amount) || 0)));
     el.innerHTML = `
       <div class="row-between" style="margin-bottom:14px">
         <div><p class="small muted">Sending to</p><strong>${UI.esc(state.recipient.name)}</strong><p class="small muted">${UI.esc(state.recipient.handle)}</p></div>
@@ -87,7 +88,7 @@ Router.register('transfer', (app) => {
     const amt = el.querySelector('#amt');
     amt.oninput = () => {
       const v = Number(amt.value) || 0;
-      const f = MockAPI.fee(v);
+      const f = Money.toPKR(Money.feePaisa(Money.toPaisa(v)));
       el.querySelector('#fee').textContent = Fmt.pkr(f);
       el.querySelector('#total').textContent = Fmt.pkr(v + f);
     };
@@ -96,7 +97,8 @@ Router.register('transfer', (app) => {
       const v = Number(amt.value);
       const err = el.querySelector('#amt-err');
       if (!v || v < 10) { err.textContent = 'Minimum transfer is ₨ 10.'; amt.classList.add('invalid'); return; }
-      if (v + MockAPI.fee(v) > State.balance()) { err.textContent = 'Insufficient balance for this amount plus fee.'; return; }
+      const total = v + Money.toPKR(Money.feePaisa(Money.toPaisa(v)));
+      if (total > State.balance()) { err.textContent = 'Insufficient balance for this amount plus fee.'; return; }
       if (v > 200000) { err.textContent = 'Daily limit of ₨ 200,000 exceeded.'; return; }
       state.amount = v;
       state.note = el.querySelector('#note').value.trim();
@@ -106,7 +108,7 @@ Router.register('transfer', (app) => {
 
   function stepReview(el) {
     const v = Number(state.amount);
-    const fee = MockAPI.fee(v);
+    const fee = Money.toPKR(Money.feePaisa(Money.toPaisa(v)));
     el.innerHTML = `
       <h2 style="font-size:1.2rem;margin-bottom:14px">Review transfer</h2>
       <div class="summary">
@@ -129,7 +131,6 @@ Router.register('transfer', (app) => {
     let pin = '';
     const user = State.user();
     const v = Number(state.amount);
-    const fee = MockAPI.fee(v);
     el.innerHTML = `
       <div style="text-align:center">
         <h2 style="font-size:1.2rem">Enter your PIN</h2>
@@ -142,7 +143,7 @@ Router.register('transfer', (app) => {
         <button class="btn btn-ghost btn-block mt" id="back">Cancel</button>
       </div>`;
     const paint = () => el.querySelectorAll('.pin-dots span').forEach((s, i) => s.classList.toggle('on', i < pin.length));
-    el.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
+    el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
       if (b.dataset.k === 'del') pin = pin.slice(0, -1);
       else if (pin.length < 4) pin += b.dataset.k;
       paint();
@@ -156,13 +157,16 @@ Router.register('transfer', (app) => {
     async function processPayment() {
       el.innerHTML = `<div class="empty"><div class="avatar lg" style="margin:0 auto 14px"></div><p>Processing secure transfer...</p><div class="skeleton" style="margin-top:14px"></div></div>`;
       try {
-        const result = await MockAPI.processPayment({ balance: State.balance(), total: v + fee });
-        State.setBalance(State.balance() - (v + fee));
-        const tx = State.addTransaction({
-          type: 'send', title: `Sent to ${state.recipient.name}`, amount: v,
-          direction: 'out', status: 'Completed', note: state.note
+        const key = 'xfer-' + MockAPI.newTxId();
+        await MockAPI.processPayment({ balance: State.balance(), total: v });
+        const res = WalletService.pay({
+          amountPKR: v,
+          kind: 'send',
+          title: `Sent to ${state.recipient.name}`,
+          idempotencyKey: key
         });
-        showReceipt(tx, fee);
+        Notifications.push('money-sent', 'Money sent', `${Fmt.pkr(v)} sent to ${state.recipient.name}.`);
+        showReceipt(v, res.fee);
       } catch (e) {
         el.innerHTML = `<div class="error-box">${UI.esc(e.message)}</div><button class="btn btn-primary btn-block" id="retry">Try again</button>`;
         el.querySelector('#retry').onclick = () => { state.step = 3; draw(); };
@@ -170,19 +174,20 @@ Router.register('transfer', (app) => {
     }
   }
 
-  function showReceipt(tx, fee) {
+  function showReceipt(amount, fee) {
     const wiz = app.querySelector('#wiz');
+    const txId = State.transactions()[0].id;
     wiz.innerHTML = `
       <div class="success-wrap">
         <div class="check-circle"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-18"/></svg></div>
         <h2 style="font-size:1.3rem">Transfer successful</h2>
-        <p class="muted">${Fmt.pkr(tx.amount)} sent to ${UI.esc(state.recipient.name)}</p>
+        <p class="muted">${Fmt.pkr(amount)} sent to ${UI.esc(state.recipient.name)}</p>
       </div>
       <div class="summary mt">
-        <div class="row"><span class="muted">Transaction ID</span><span class="mono">${tx.id}</span></div>
-        <div class="row"><span class="muted">Date</span><span>${Fmt.dateTime(tx.date)}</span></div>
+        <div class="row"><span class="muted">Transaction ID</span><span class="mono">${txId}</span></div>
+        <div class="row"><span class="muted">Date</span><span>${Fmt.dateTime(MockAPI.now())}</span></div>
         <div class="row"><span class="muted">Fee</span><span>${Fmt.pkr(fee)}</span></div>
-        <div class="row total"><span>Total paid</span><span>${Fmt.pkr(tx.amount + fee)}</span></div>
+        <div class="row total"><span>Total paid</span><span>${Fmt.pkr(amount + fee)}</span></div>
       </div>
       <div class="grid grid-2 mt" style="gap:10px">
         <button class="btn btn-ghost" id="share">Share receipt</button>

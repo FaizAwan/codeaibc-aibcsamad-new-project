@@ -9,11 +9,12 @@ const State = (() => {
     cnicStatus: 'Pending',
     kycStatus: 'Incomplete',
     pin: '1234',
-    password: 'password123'
+    password: 'password123',
+    isAdmin: false
   };
 
   function seedTransactions() {
-    const d = days => new Date(Date.now() - d * 864e5).toISOString();
+    const d = days => new Date(Date.now() - days * 864e5).toISOString();
     return [
       { id: 'TX1001', type: 'receive', title: 'Salary - Acme Pvt Ltd', amount: 85000, direction: 'in', status: 'Completed', date: d(1) },
       { id: 'TX1002', type: 'send', title: 'Sent to Bilal Ahmed', amount: 2500, direction: 'out', status: 'Completed', date: d(2) },
@@ -43,9 +44,10 @@ const State = (() => {
     },
     addTransaction(tx) {
       const list = this.transactions();
-      list.unshift({ id: MockAPI.newTxId(), date: MockAPI.now(), status: 'Completed', ...tx });
+      const row = { id: MockAPI.newTxId(), date: MockAPI.now(), status: 'Completed', ...tx };
+      list.unshift(row);
       Storage.set('transactions', list);
-      return list[0];
+      return row;
     },
     bills() { return Storage.get('savedBills', []); },
     saveBill(bill) {

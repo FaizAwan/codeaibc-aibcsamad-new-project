@@ -1,4 +1,5 @@
 // Wallet: add money, withdraw, and transaction history with a tab switch.
+// Deposits and withdrawals go through WalletService (ledger + limits + fees).
 Router.register('wallet', (app) => {
   const params = new URLSearchParams((location.hash.split('?')[1]) || '');
   let tab = ['add', 'withdraw', 'history'].includes(params.get('tab')) ? params.get('tab') : 'history';
@@ -53,14 +54,14 @@ Router.register('wallet', (app) => {
         <h3 style="margin-bottom:12px">Add money to wallet</h3>
         <div class="field"><label for="add-source">Source</label>
           <select class="input" id="add-source">
-            ${MockAPI.BANKS.map(b => `<option value="${b.id}">${b.name} linked account</option>`).join('')}
-            <option value="card">Debit card</option>
-            <option value="agent">Authorized agent</option>
+            ${MockAPI.BANKS.map(b => `<option value="${b.name}">${b.name} linked account</option>`).join('')}
+            <option value="Debit card">Debit card</option>
+            <option value="Authorized agent">Authorized agent</option>
           </select></div>
         <div class="field"><label for="add-amt">Amount (PKR)</label>
           <input class="input mono" id="add-amt" type="number" min="10" step="1" placeholder="0" /></div>
         <div class="error-text" id="add-err"></div>
-        <p class="small muted">Deposits are instant. No fee for bank transfers.</p>
+        <p class="small muted">Deposits are instant. No fee for bank transfers. Sandbox only.</p>
         <button class="btn btn-primary btn-block mt" type="submit">Add money</button>
       </form>`;
   }
@@ -70,15 +71,16 @@ Router.register('wallet', (app) => {
       e.preventDefault();
       const amt = Number(app.querySelector('#add-amt').value);
       const err = app.querySelector('#add-err');
-      if (!amt || amt < 10) { err.textContent = 'Minimum deposit is ₨ 10.'; return; }
-      if (amt > 500000) { err.textContent = 'Maximum single deposit is ₨ 500,000.'; return; }
       const src = app.querySelector('#add-source');
-      const label = src.options[src.selectedIndex].text;
-      await MockAPI.processPayment({ balance: 0, total: 0 });
-      State.setBalance(State.balance() + amt);
-      State.addTransaction({ type: 'add', title: 'Added from ' + label, amount: amt, direction: 'in' });
-      UI.toast(Fmt.pkr(amt) + ' added to your wallet.', 'success');
-      location.hash = '#/wallet?tab=history';
+      try {
+        await MockAPI.processPayment({ balance: 0, total: 0 });
+        WalletService.deposit({ amountPKR: amt, source: src.value, idempotencyKey: 'dep-' + MockAPI.newTxId() });
+        Notifications.push('money-received', 'Money added', `${Fmt.pkr(amt)} added to your wallet.`);
+        UI.toast(Fmt.pkr(amt) + ' added to your wallet.', 'success');
+        location.hash = '#/wallet?tab=history';
+      } catch (ex) {
+        err.textContent = ex.message;
+      }
     };
   }
 
@@ -94,8 +96,8 @@ Router.register('wallet', (app) => {
           <input class="input mono" id="wd-amt" type="number" min="100" step="1" placeholder="0" /></div>
         <div class="error-text" id="wd-err"></div>
         <div class="summary">
-          <div class="row"><span>Withdrawal fee</span><span id="wd-fee">₨ 0</span></div>
-          <div class="row total"><span>You receive</span><span id="wd-net">₨ 0</span></div>
+          <div class="row"><span>Withdrawal fee (1%, min ₨15)</span><span id="wd-fee">₨ 0</span></div>
+          <div class="row total"><span>Total debited</span><span id="wd-net">₨ 0</span></div>
         </div>
         <button class="btn btn-primary btn-block mt" type="submit">Withdraw</button>
       </form>`;
@@ -103,24 +105,32 @@ Router.register('wallet', (app) => {
 
   function bindWithdraw() {
     const amt = app.querySelector('#wd-amt');
-    const feeOf = v => Math.max(15, Math.round(v * 0.01));
     amt.oninput = () => {
       const v = Number(amt.value) || 0;
-      app.querySelector('#wd-fee').textContent = Fmt.pkr(v ? feeOf(v) : 0);
-      app.querySelector('#wd-net').textContent = Fmt.pkr(v ? v - feeOf(v) : 0);
+      const fee = v ? Money.toPKR(Money.withdrawFeePaisa(Money.toPaisa(v))) : 0;
+      app.querySelector('#wd-fee').textContent = Fmt.pkr(fee);
+      app.querySelector('#wd-net').textContent = Fmt.pkr(v ? v + fee : 0);
     };
     app.querySelector('#wd-form').onsubmit = async (e) => {
       e.preventDefault();
       const v = Number(amt.value);
       const err = app.querySelector('#wd-err');
-      const fee = feeOf(v);
       if (!v || v < 100) { err.textContent = 'Minimum withdrawal is ₨ 100.'; return; }
-      if (v + fee > State.balance()) { err.textContent = 'Insufficient balance for amount plus fee.'; return; }
-      await MockAPI.processPayment({ balance: State.balance(), total: v + fee });
-      State.setBalance(State.balance() - (v + fee));
-      State.addTransaction({ type: 'withdraw', title: 'Withdraw to bank', amount: v, direction: 'out', status: 'Pending' });
-      UI.toast('Withdrawal request submitted.', 'success');
-      location.hash = '#/wallet?tab=history';
+      try {
+        await MockAPI.processPayment({ balance: State.balance(), total: v });
+        WalletService.pay({
+          amountPKR: v,
+          kind: 'withdraw',
+          title: 'Withdraw to bank',
+          status: 'Pending',
+          counterAccount: 'system:bank-settlement',
+          idempotencyKey: 'wd-' + MockAPI.newTxId()
+        });
+        UI.toast('Withdrawal request submitted.', 'success');
+        location.hash = '#/wallet?tab=history';
+      } catch (ex) {
+        err.textContent = ex.message;
+      }
     };
   }
 
