@@ -8,6 +8,17 @@ const Router = (() => {
     return hash || 'splash';
   }
 
+  function renderFallback(app, name) {
+    app.innerHTML = `
+      <div class="auth-wrap">
+        <div class="auth-card" style="text-align:center">
+          <h2>Page not found</h2>
+          <p class="sub">We could not find "${name.replace(/[<>&"']/g, '')}".</p>
+          <a class="btn btn-primary btn-block" href="#/dashboard">Go to dashboard</a>
+        </div>
+      </div>`;
+  }
+
   function render() {
     const name = current().split('?')[0];
     const route = routes[name] || routes['dashboard'];
@@ -24,7 +35,13 @@ const Router = (() => {
     });
     const app = document.getElementById('app');
     app.innerHTML = '';
-    if (route) route(app, name);
+    if (routes[name]) {
+      routes[name](app, name);
+    } else if (routes['dashboard']) {
+      routes['dashboard'](app, name);
+    } else {
+      renderFallback(app, name);
+    }
     window.scrollTo(0, 0);
   }
 
