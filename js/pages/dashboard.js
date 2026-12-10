@@ -6,7 +6,7 @@ function appShell(app, active, content) {
       <a class="brand" href="#/dashboard"><span class="brand-mark">V</span>VAULT PAY</a>
       <div class="topbar-actions">
         <button class="icon-btn relative" aria-label="Notifications" id="notif-btn">${UI.icon('bell')}<span class="dot"></span></button>
-        <button class="icon-btn" aria-label="Help" id="help-btn">${UI.icon('help')}</button>
+        <a class="icon-btn" href="#/help" aria-label="Help">${UI.icon('help')}</a>
         <a class="icon-btn" href="#/profile" aria-label="Settings">${UI.icon('settings')}</a>
       </div>
     </header>
@@ -23,8 +23,8 @@ function appShell(app, active, content) {
     <div class="list mt">
       <div class="list-item"><div class="avatar">${UI.icon('gift')}</div><div class="tx-main"><div class="tx-title">2x cashback on bills</div><div class="muted small">Valid this weekend</div></div></div>
       <div class="list-item"><div class="avatar">${UI.icon('clock')}</div><div class="tx-main"><div class="tx-title">PTCL bill due in 3 days</div><div class="muted small">Pay now to avoid late fee</div></div></div>
-    </div>`, (el) => el.querySelector('[data-close]').onclick = UI.closeModal);
-  app.querySelector('#help-btn').onclick = () => UI.toast('Support: 0800-VAULT (Mon-Sat, 9am-9pm)');
+    </div>
+    <a class="btn btn-ghost btn-block mt" href="#/notifications">View all notifications</a>`, (el) => el.querySelector('[data-close]').onclick = UI.closeModal);
   return app;
 }
 
@@ -41,7 +41,7 @@ Router.register('dashboard', (app) => {
     ['send', 'Send Money', 'transfer'], ['qr', 'Request', 'wallet'],
     ['plus', 'Add Money', 'wallet?tab=add'], ['bank', 'Bank Transfer', 'transfer?mode=bank'],
     ['phone', 'Mobile Top-up', 'recharge'], ['bill', 'Pay Bills', 'bills'],
-    ['scan', 'QR Pay', 'transfer?mode=qr'], ['zap', 'Scan & Pay', 'transfer?mode=qr']
+    ['star', 'Savings', 'savings'], ['wallet', 'My Cards', 'cards']
   ];
 
   appShell(app, 'dashboard', `
