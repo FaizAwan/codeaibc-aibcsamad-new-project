@@ -1,6 +1,5 @@
 // Dashboard: balance card, quick actions, stats, promos, reminders, recent transactions.
-function appShell(app, active, content) {
-  const user = State.user();
+function appShell(app, content) {
   app.innerHTML = `
     <header class="topbar">
       <a class="brand" href="#/dashboard"><span class="brand-mark">V</span>VAULT PAY</a>
@@ -11,13 +10,7 @@ function appShell(app, active, content) {
       </div>
     </header>
     <main class="screen">${content}</main>
-    <nav class="bottomnav" aria-label="Main">
-      <a href="#/dashboard" data-nav="dashboard">${UI.icon('home')}Home</a>
-      <a href="#/transfer" data-nav="transfer">${UI.icon('send')}Send</a>
-      <a href="#/wallet" data-nav="wallet">${UI.icon('wallet')}Wallet</a>
-      <a href="#/bills" data-nav="bills">${UI.icon('bill')}Bills</a>
-      <a href="#/profile" data-nav="profile">${UI.icon('user')}Profile</a>
-    </nav>`;
+    ${UI.bottomNav('dashboard')}`;
   app.querySelector('#notif-btn').onclick = () => UI.openModal(`
     <div class="row-between"><h3>Notifications</h3><button class="icon-btn" data-close>${UI.icon('x')}</button></div>
     <div class="list mt">
@@ -44,7 +37,7 @@ Router.register('dashboard', (app) => {
     ['star', 'Savings', 'savings'], ['wallet', 'My Cards', 'cards']
   ];
 
-  appShell(app, 'dashboard', `
+  appShell(app, `
     <section class="greet" style="margin-bottom:16px">
       <div class="avatar">${Fmt.initials(user.name)}</div>
       <div><p class="muted small">${Fmt.greeting()}</p><h1>${UI.esc(user.name)}</h1></div>

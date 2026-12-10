@@ -46,8 +46,8 @@ Router.register('help', (app) => {
             ${filtered.length ? `
               <div class="list">
                 ${filtered.map((f, i) => `
-                  <details class="list-item" style="display:block" ${i === 0 && query ? 'open' : ''}>
-                    <summary style="cursor:pointer;font-weight:600">${UI.esc(f.q)}</summary>
+                  <details class="list-item" ${i === 0 && query ? 'open' : ''}>
+                    <summary>${UI.esc(f.q)}</summary>
                     <p class="muted small mt">${UI.esc(f.a)}</p>
                   </details>`).join('')}
               </div>`
@@ -99,13 +99,7 @@ Router.register('help', (app) => {
             </div>
           </section>` : ''}
       </main>
-      <nav class="bottomnav" aria-label="Main">
-        <a href="#/dashboard" data-nav="dashboard">${UI.icon('home')}Home</a>
-        <a href="#/transfer" data-nav="transfer">${UI.icon('send')}Send</a>
-        <a href="#/wallet" data-nav="wallet">${UI.icon('wallet')}Wallet</a>
-        <a href="#/bills" data-nav="bills">${UI.icon('bill')}Bills</a>
-        <a href="#/profile" data-nav="profile">${UI.icon('user')}Profile</a>
-      </nav>`;
+      ${UI.bottomNav('')}`;
 
     app.querySelector('#faq-search').oninput = (e) => {
       query = e.target.value.trim();

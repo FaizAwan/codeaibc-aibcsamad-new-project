@@ -48,7 +48,7 @@ Router.register('savings', (app) => {
                     </div>
                     <span class="pill ${done ? 'success' : ''}">${done ? 'Reached' : pct + '%'}</span>
                   </div>
-                  <div class="bar-chart" style="height:14px;margin-top:14px;background:var(--surface-2);border-radius:8px;overflow:hidden">
+                  <div style="height:14px;margin-top:14px;background:var(--surface-2);border-radius:8px;overflow:hidden">
                     <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,var(--secondary),var(--primary));border-radius:8px;transition:width .5s"></div>
                   </div>
                   <div class="row-between mt small">
@@ -89,13 +89,7 @@ Router.register('savings', (app) => {
           </div>
         </section>
       </main>
-      <nav class="bottomnav" aria-label="Main">
-        <a href="#/dashboard" data-nav="dashboard">${UI.icon('home')}Home</a>
-        <a href="#/transfer" data-nav="transfer">${UI.icon('send')}Send</a>
-        <a href="#/wallet" data-nav="wallet">${UI.icon('wallet')}Wallet</a>
-        <a href="#/bills" data-nav="bills">${UI.icon('bill')}Bills</a>
-        <a href="#/profile" data-nav="profile">${UI.icon('user')}Profile</a>
-      </nav>`;
+      ${UI.bottomNav('wallet')}`;
 
     const openNew = () => newGoalModal();
     const b1 = app.querySelector('#new-goal');

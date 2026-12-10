@@ -31,7 +31,7 @@ const UI = {
     globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/>',
     alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
-    arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+    arrowLeft: '<path d="M19 12H5M12 19l-7 7-7-7"/>',
     chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
     gift: '<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 010-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 010 5"/>',
     zap: '<path d="M13 2L3 14h7l-1 8 10-12h-7z"/>'
@@ -78,5 +78,21 @@ const UI = {
         </div>
         <div class="${isIn ? 'amount-in' : 'amount-out'} mono">${isIn ? '+' : '-'} ${Fmt.pkr(tx.amount)}</div>
       </div>`;
+  },
+  // Shared bottom navigation. `active` is the data-nav key of the current page.
+  bottomNav(active = '') {
+    const items = [
+      ['dashboard', 'home', 'Home'],
+      ['transfer', 'send', 'Send'],
+      ['wallet', 'wallet', 'Wallet'],
+      ['bills', 'bill', 'Bills'],
+      ['profile', 'user', 'Profile']
+    ];
+    return `
+      <nav class="bottomnav" aria-label="Main">
+        ${items.map(([key, ic, label]) =>
+          `<a href="#/${key}" data-nav="${key}" class="${key === active ? 'active' : ''}">${this.icon(ic)}${label}</a>`
+        ).join('')}
+      </nav>`;
   }
 };

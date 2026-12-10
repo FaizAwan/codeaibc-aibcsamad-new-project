@@ -30,11 +30,6 @@
     WalletService.bootstrap();
     Notifications.seedIfEmpty();
 
-    // Service worker is optional. Skip silently when unsupported.
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
-
     // Default to the splash screen when no route is set.
     if (!location.hash) location.hash = '#/splash';
     Router.start();

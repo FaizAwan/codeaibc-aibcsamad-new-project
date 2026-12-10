@@ -82,13 +82,7 @@ Router.register('cards', (app) => {
           </div>
         </section>
       </main>
-      <nav class="bottomnav" aria-label="Main">
-        <a href="#/dashboard" data-nav="dashboard">${UI.icon('home')}Home</a>
-        <a href="#/transfer" data-nav="transfer">${UI.icon('send')}Send</a>
-        <a href="#/wallet" data-nav="wallet">${UI.icon('wallet')}Wallet</a>
-        <a href="#/bills" data-nav="bills">${UI.icon('bill')}Bills</a>
-        <a href="#/profile" data-nav="profile">${UI.icon('user')}Profile</a>
-      </nav>`;
+      ${UI.bottomNav('wallet')}`;
 
     app.querySelector('#add-card').onclick = () => requestCard();
 
@@ -145,7 +139,7 @@ Router.register('cards', (app) => {
           type,
           network,
           last4: String(1000 + Math.floor(Math.random() * 8999)),
-          holder: State.user().name.toUpperCase(),
+          holder: (State.user().name || 'CARD HOLDER').toUpperCase(),
           expiry: '12/29',
           frozen: false,
           onlineLimit: 25000
