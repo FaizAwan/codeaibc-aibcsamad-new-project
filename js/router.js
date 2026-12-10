@@ -1,12 +1,16 @@
 // Hash router. Routes look like #/dashboard or #/wallet?tab=history.
-// Public routes are reachable without a session. Protected routes redirect to #/login.
-// Routes marked kyc:true additionally require a verified KYC status.
+//
+// Path rules:
+// - An empty hash resolves to "splash". The splash page then decides where to go
+//   (login for returning users, welcome for new ones), so the router never guesses.
+// - Public routes (see PUBLIC) are reachable without a session.
+// - Any other route redirects to #/login when there is no session.
+// - Routes registered with { kyc: true } also need a verified KYC status,
+//   otherwise the user is sent to #/profile.
 const Router = (() => {
   const routes = {};
   const meta = {};
   const PUBLIC = ['splash', 'welcome', 'login', 'register', 'otp', 'forgot', 'terms'];
-  const KYC_ROUTES = ['transfer', 'bills', 'recharge'];
-  const FALLBACK = 'dashboard';
 
   // Split "#/wallet?tab=add" into { name: 'wallet', query: URLSearchParams }.
   function parse(hash = location.hash) {
@@ -27,8 +31,10 @@ const Router = (() => {
   // Returns a redirect target when the navigation is not allowed, otherwise null.
   function guard(name) {
     if (!PUBLIC.includes(name) && !State.isLoggedIn()) return 'login';
+    // Logged-in users have no reason to see the login screen, so send them to the
+    // dashboard. Without this, a stale #/login bookmark would show the form again.
     if (name === 'login' && State.isLoggedIn()) return 'dashboard';
-    if (KYC_ROUTES.includes(name) && State.isLoggedIn() && !isKycVerified()) return 'profile';
+    if (meta[name]?.kyc && State.isLoggedIn() && !isKycVerified()) return 'profile';
     return null;
   }
 
@@ -66,8 +72,6 @@ const Router = (() => {
 
     if (routes[name]) {
       routes[name](app, name, query);
-    } else if (routes[FALLBACK]) {
-      renderFallback(app, name);
     } else {
       renderFallback(app, name);
     }
