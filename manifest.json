@@ -1,0 +1,9 @@
+{
+  "name": "NOVAPAY Digital Wallet",
+  "short_name": "NOVAPAY",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F9F8",
+  "theme_color": "#087F5B",
+  "icons": []
+}

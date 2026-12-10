@@ -1,2 +1,5 @@
-# codeaibc-aibcsamad-new-project
-New project by Aibc Samad
+# New project
+
+Built by **Aibc Samad** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/aibcsamad/new-project/
