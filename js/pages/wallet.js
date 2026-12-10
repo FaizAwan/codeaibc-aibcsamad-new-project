@@ -1,4 +1,4 @@
-// Wallet: add money, withdraw, and transaction history with a tab switch.
+// Wallet: add money, withdraw, and a short history preview with a link to the full history page.
 // Deposits and withdrawals go through WalletService (ledger + limits + fees).
 Router.register('wallet', (app) => {
   const params = new URLSearchParams((location.hash.split('?')[1]) || '');
@@ -25,14 +25,12 @@ Router.register('wallet', (app) => {
           <button class="${tab === 'withdraw' ? 'active' : ''}" data-tab="withdraw">Withdraw</button>
         </div>
         <div id="wallet-body" class="card">${body}</div>
+        <div class="grid grid-2 mt" style="gap:10px">
+          <a class="btn btn-ghost" href="#/linked-accounts">${UI.icon('bank')} Linked accounts</a>
+          <a class="btn btn-ghost" href="#/request">${UI.icon('qr')} Request money</a>
+        </div>
       </main>
-      <nav class="bottomnav" aria-label="Main">
-        <a href="#/dashboard" data-nav="dashboard">${UI.icon('home')}Home</a>
-        <a href="#/transfer" data-nav="transfer">${UI.icon('send')}Send</a>
-        <a href="#/wallet" data-nav="wallet" class="active">${UI.icon('wallet')}Wallet</a>
-        <a href="#/bills" data-nav="bills">${UI.icon('bill')}Bills</a>
-        <a href="#/profile" data-nav="profile">${UI.icon('user')}Profile</a>
-      </nav>`;
+      ${UI.bottomNav('wallet')}`;
 
     app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
       tab = b.dataset.tab;
@@ -45,7 +43,9 @@ Router.register('wallet', (app) => {
 
   function historyView(tx) {
     if (!tx.length) return `<div class="empty"><div class="ei">${UI.icon('receipt')}</div><strong style="color:var(--text)">No transactions yet</strong><p class="small">Your activity will appear here.</p></div>`;
-    return `<div class="list">${tx.map(t => UI.txRow(t)).join('')}</div>`;
+    return `
+      <div class="list">${tx.slice(0, 6).map(t => UI.txRow(t)).join('')}</div>
+      <a class="btn btn-primary btn-block mt" href="#/history">${UI.icon('receipt')} View full history</a>`;
   }
 
   function addView() {

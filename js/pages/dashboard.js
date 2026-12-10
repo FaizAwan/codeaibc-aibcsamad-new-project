@@ -31,7 +31,7 @@ Router.register('dashboard', (app) => {
   const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   const quick = [
-    ['send', 'Send Money', 'transfer'], ['qr', 'Request', 'wallet'],
+    ['send', 'Send Money', 'transfer'], ['qr', 'Request', 'request'],
     ['plus', 'Add Money', 'wallet?tab=add'], ['bank', 'Bank Transfer', 'transfer?mode=bank'],
     ['phone', 'Mobile Top-up', 'recharge'], ['bill', 'Pay Bills', 'bills'],
     ['star', 'Savings', 'savings'], ['wallet', 'My Cards', 'cards']
@@ -104,7 +104,7 @@ Router.register('dashboard', (app) => {
     </section>
 
     <section class="card mt">
-      <div class="card-title"><h3>Recent transactions</h3><a class="link small" href="#/wallet">See all</a></div>
+      <div class="card-title"><h3>Recent transactions</h3><a class="link small" href="#/history">See all</a></div>
       <div class="list">${tx.slice(0, 5).map(t => UI.txRow(t)).join('') || emptyState('receipt', 'No transactions yet', 'Your activity will appear here.')}</div>
     </section>
   `);
