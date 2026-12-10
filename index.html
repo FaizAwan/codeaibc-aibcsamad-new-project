@@ -3,90 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#087F5B" />
-  <meta name="description" content="Vault Pay - a secure digital wallet for Pakistan. Send money, pay bills, recharge mobile and add money in seconds." />
-  <title>Vault Pay | Digital Wallet</title>
-
-  <!-- PWA manifest (optional, safe to ignore when offline) -->
-  <link rel="manifest" href="manifest.json" />
-
-  <!-- Fonts: Plus Jakarta Sans is the primary typeface of the design system -->
+  <meta name="description" content="Brightfield Academy - School ERP: students, attendance, exams, fees and reports." />
+  <title>Brightfield ERP | School Management</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- All colours, spacing and components live in one stylesheet -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Toast notifications appear here (UI.toast) -->
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
-
-  <!-- Modals and bottom sheets are rendered here (UI.openModal) -->
   <div id="modal-root"></div>
-
-  <!-- Every page is rendered into #app by js/router.js -->
   <div id="app" class="app">
-    <div class="splash" aria-busy="true" aria-label="Loading Vault Pay">
-      <div>
-        <div class="brand-mark">V</div>
-        <h1>VAULT PAY</h1>
-        <div class="loader"></div>
-      </div>
-    </div>
+    <div class="splash"><div><div class="brand-mark">B</div><h1>Brightfield ERP</h1><div class="loader"></div></div></div>
   </div>
 
-  <noscript>
-    <div style="padding:24px;text-align:center;font-family:system-ui,sans-serif">
-      <h2>JavaScript is required</h2>
-      <p>Vault Pay runs in the browser. Please enable JavaScript and reload the page.</p>
-    </div>
-  </noscript>
+  <!-- Chart.js for dashboard analytics (pinned version) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-  <!--
-    Script order matters. Each file depends on the ones above it.
-    Do not reorder without checking the dependency notes below.
-  -->
-
-  <!-- 1. Services and utilities with no dependencies -->
-  <script src="js/services/storage.js"></script>
-  <script src="js/services/mock-api.js"></script>
-  <script src="js/utils/format.js"></script>
-  <script src="js/utils/money.js"></script>
+  <!-- Load order: data and utilities first, then router, pages, boot -->
+  <script src="js/data.js"></script>
   <script src="js/utils/ui.js"></script>
-
-  <!-- 2. Ledger (uses Storage and MockAPI) -->
-  <script src="js/services/ledger.js"></script>
-
-  <!-- 3. Global state (uses Storage and MockAPI) -->
-  <script src="js/state.js"></script>
-
-  <!-- 4. Services that depend on State and Ledger -->
-  <script src="js/services/wallet-service.js"></script>
-  <script src="js/services/notifications.js"></script>
-
-  <!-- 5. Router must load before any page registers a route -->
   <script src="js/router.js"></script>
-
-  <!-- 6. Page modules (each calls Router.register) -->
   <script src="js/pages/auth.js"></script>
   <script src="js/pages/dashboard.js"></script>
-  <script src="js/pages/transfer.js"></script>
-  <script src="js/pages/wallet.js"></script>
-  <script src="js/pages/history.js"></script>
-  <script src="js/pages/request.js"></script>
-  <script src="js/pages/linked-accounts.js"></script>
-  <script src="js/pages/bills.js"></script>
-  <script src="js/pages/recharge.js"></script>
-  <script src="js/pages/profile.js"></script>
-  <script src="js/pages/notifications.js"></script>
-  <script src="js/pages/admin.js"></script>
-  <script src="js/pages/terms.js"></script>
-  <script src="js/pages/help.js"></script>
-  <script src="js/pages/savings.js"></script>
-  <script src="js/pages/cards.js"></script>
-
-  <!-- 7. Boot last, after every route is registered -->
+  <script src="js/pages/students.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
